@@ -3,7 +3,7 @@ import {
   collectAliasSeeds,
   findUnlinkedCandidates,
   findBlockCandidates,
-  isExistingPage,
+  getOpenPageTitle,
 } from "../src/roam-data.js";
 
 function mockQuery(...resultsPerCall) {
@@ -113,15 +113,29 @@ describe("findUnlinkedCandidates", () => {
   });
 });
 
-describe("isExistingPage", () => {
-  it("returns true when a page with the exact title exists", () => {
-    globalThis.window = { roamAlphaAPI: { q: vi.fn().mockReturnValue([["uid-1"]]) } };
-    expect(isExistingPage("Zettelkasten")).toBe(true);
+describe("getOpenPageTitle", () => {
+  function mockOpenView(uid, titleRows) {
+    globalThis.window = {
+      roamAlphaAPI: {
+        ui: { mainWindow: { getOpenPageOrBlockUid: vi.fn().mockReturnValue(uid) } },
+        q: vi.fn().mockReturnValue(titleRows),
+      },
+    };
+  }
+
+  it("returns the page title when the open view is a page", () => {
+    mockOpenView("page-uid", [["Zettelkasten"]]);
+    expect(getOpenPageTitle()).toBe("Zettelkasten");
   });
 
-  it("returns false when no page has the title (e.g. a zoomed-in block)", () => {
-    globalThis.window = { roamAlphaAPI: { q: vi.fn().mockReturnValue([]) } };
-    expect(isExistingPage("every zettel should hold exactly one idea")).toBe(false);
+  it("returns null when the open view is a zoomed-in block (no node/title)", () => {
+    mockOpenView("IzxceRMSt", []);
+    expect(getOpenPageTitle()).toBeNull();
+  });
+
+  it("returns null when nothing is open in the main window", () => {
+    mockOpenView(null, []);
+    expect(getOpenPageTitle()).toBeNull();
   });
 });
 

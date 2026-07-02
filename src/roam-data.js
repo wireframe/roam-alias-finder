@@ -11,13 +11,18 @@ const REFERRING_BLOCKS_QUERY =
 const ALL_BLOCKS_QUERY =
   "[:find ?uid ?s :where [?b :block/uid ?uid] [?b :block/string ?s]]";
 
-const PAGE_TITLE_QUERY =
-  "[:find ?uid :in $ ?title :where [?e :node/title ?title] [?e :block/uid ?uid]]";
+const UID_TITLE_QUERY =
+  "[:find ?title :in $ ?uid :where [?e :block/uid ?uid] [?e :node/title ?title]]";
 
-// True only when a real page has this exact title. Lets the button distinguish
-// a page view from a zoomed-in block (whose title text isn't a page title).
-export function isExistingPage(title) {
-  return window.roamAlphaAPI.q(PAGE_TITLE_QUERY, title).length > 0;
+// The page title open in the main window, or null when a block is zoomed in.
+// Keys off the open route UID rather than the rendered title text: a page's UID
+// has a :node/title, a zoomed-in block's does not — even when the block's text
+// happens to mention a real page name.
+export function getOpenPageTitle() {
+  const uid = window.roamAlphaAPI.ui.mainWindow.getOpenPageOrBlockUid();
+  if (!uid) return null;
+  const rows = window.roamAlphaAPI.q(UID_TITLE_QUERY, uid);
+  return rows.length > 0 ? rows[0][0] : null;
 }
 
 export async function collectAliasSeeds(pageTitle) {

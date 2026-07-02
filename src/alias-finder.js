@@ -3,7 +3,6 @@ import {
   observePageChanges,
   getPageBody,
   getReferencesAnchor,
-  getCurrentPageTitle,
   isDailyNotePage,
 } from "./page-context.js";
 import { createFinderButton } from "./button.js";
@@ -11,7 +10,7 @@ import {
   collectAliasSeeds,
   findUnlinkedCandidates,
   findBlockCandidates,
-  isExistingPage,
+  getOpenPageTitle,
 } from "./roam-data.js";
 import { renderResults, renderSearching } from "./results-panel.js";
 import { linkMatch } from "./link-action.js";
@@ -37,8 +36,8 @@ function onunload() {
 
 function mountButton() {
   clearButton();
-  const title = getCurrentPageTitle();
-  if (!title || isDailyNotePage(title) || !isExistingPage(title)) return;
+  const title = getOpenPageTitle();
+  if (!title || isDailyNotePage(title)) return;
   const anchor = getResultsAnchor();
   if (!anchor) return;
   anchor.appendChild(buildButtonContainer());
@@ -75,7 +74,7 @@ function clearButton() {
 }
 
 async function onFindClick(button, resultsEl) {
-  const title = getCurrentPageTitle();
+  const title = getOpenPageTitle();
   if (!title) return;
   button.disabled = true;
   await runFind(title, resultsEl);
