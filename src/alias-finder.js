@@ -34,9 +34,9 @@ function onunload() {
   console.log("[alias-finder] destroyed");
 }
 
-function mountButton() {
+async function mountButton() {
   clearButton();
-  const title = getOpenPageTitle();
+  const title = await getOpenPageTitle();
   if (!title || isDailyNotePage(title)) return;
   const anchor = getResultsAnchor();
   if (!anchor) return;
@@ -74,7 +74,7 @@ function clearButton() {
 }
 
 async function onFindClick(button, resultsEl) {
-  const title = getOpenPageTitle();
+  const title = await getOpenPageTitle();
   if (!title) return;
   button.disabled = true;
   await runFind(title, resultsEl);

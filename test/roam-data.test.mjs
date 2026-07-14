@@ -114,28 +114,35 @@ describe("findUnlinkedCandidates", () => {
 });
 
 describe("getOpenPageTitle", () => {
+  // getOpenPageOrBlockUid resolves a Promise (not a sync string), and q binds
+  // its ?uid arg like datalog does — a title row only comes back when the
+  // *resolved* uid string is passed, never the unresolved Promise.
   function mockOpenView(uid, titleRows) {
     globalThis.window = {
       roamAlphaAPI: {
-        ui: { mainWindow: { getOpenPageOrBlockUid: vi.fn().mockReturnValue(uid) } },
-        q: vi.fn().mockReturnValue(titleRows),
+        ui: {
+          mainWindow: {
+            getOpenPageOrBlockUid: vi.fn().mockResolvedValue(uid),
+          },
+        },
+        q: vi.fn((_query, arg) => (arg === uid ? titleRows : [])),
       },
     };
   }
 
-  it("returns the page title when the open view is a page", () => {
+  it("returns the page title when the open view is a page", async () => {
     mockOpenView("page-uid", [["Zettelkasten"]]);
-    expect(getOpenPageTitle()).toBe("Zettelkasten");
+    expect(await getOpenPageTitle()).toBe("Zettelkasten");
   });
 
-  it("returns null when the open view is a zoomed-in block (no node/title)", () => {
+  it("returns null when the open view is a zoomed-in block (no node/title)", async () => {
     mockOpenView("IzxceRMSt", []);
-    expect(getOpenPageTitle()).toBeNull();
+    expect(await getOpenPageTitle()).toBeNull();
   });
 
-  it("returns null when nothing is open in the main window", () => {
+  it("returns null when nothing is open in the main window", async () => {
     mockOpenView(null, []);
-    expect(getOpenPageTitle()).toBeNull();
+    expect(await getOpenPageTitle()).toBeNull();
   });
 });
 
