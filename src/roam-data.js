@@ -18,8 +18,11 @@ const UID_TITLE_QUERY =
 // Keys off the open route UID rather than the rendered title text: a page's UID
 // has a :node/title, a zoomed-in block's does not — even when the block's text
 // happens to mention a real page name.
-export function getOpenPageTitle() {
-  const uid = window.roamAlphaAPI.ui.mainWindow.getOpenPageOrBlockUid();
+//
+// getOpenPageOrBlockUid resolves a Promise, so it must be awaited: passing the
+// unresolved Promise into q() binds nothing and silently yields no title.
+export async function getOpenPageTitle() {
+  const uid = await window.roamAlphaAPI.ui.mainWindow.getOpenPageOrBlockUid();
   if (!uid) return null;
   const rows = window.roamAlphaAPI.q(UID_TITLE_QUERY, uid);
   return rows.length > 0 ? rows[0][0] : null;
