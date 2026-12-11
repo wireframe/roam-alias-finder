@@ -19,6 +19,7 @@ Click it and Alias Finder:
 1. Reads the page's **existing aliases** — every `[text]([[ThisPage]])` already in your graph — and uses that text as the search terms. Nothing to configure.
 2. Scans the whole graph for **unlinked, plain‑text occurrences** of those terms.
 3. Groups the results **by alias** under collapsible, alphabetically‑sorted headers with a match count, and highlights the matched text in each block.
+   Click a block to open it (shift‑click opens it in the right sidebar), so you can check its context before linking.
 4. Lets you **link any match** with one click — it wraps the text as `[text]([[ThisPage]])`, preserving your original casing, and removes the row.
 
 ### Match rules

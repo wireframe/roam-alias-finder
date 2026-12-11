@@ -13,7 +13,12 @@ function candidate(overrides) {
 }
 
 function render(container, overrides) {
-  renderResults(container, { candidates: [], onLink: () => {}, ...overrides });
+  renderResults(container, {
+    candidates: [],
+    onLink: () => {},
+    onOpen: () => {},
+    ...overrides,
+  });
 }
 
 let container;
@@ -221,5 +226,50 @@ describe("renderResults link button", () => {
 
     expect(button.disabled).toBe(true);
     expect(onLink).toHaveBeenCalledWith(only);
+  });
+});
+
+describe("renderResults source block navigation", () => {
+  function clickSnippet(init) {
+    container
+      .querySelector(".alias-finder-snippet")
+      .dispatchEvent(new MouseEvent("click", init));
+  }
+
+  it("opens the source block in the main window when the snippet is clicked", () => {
+    const onOpen = vi.fn();
+    render(container, { candidates: [candidate({ blockUid: "b7" })], onOpen });
+
+    clickSnippet();
+
+    expect(onOpen).toHaveBeenCalledWith({ blockUid: "b7", inSidebar: false });
+  });
+
+  it("opens the source block in the sidebar when the snippet is shift-clicked", () => {
+    const onOpen = vi.fn();
+    render(container, { candidates: [candidate({ blockUid: "b7" })], onOpen });
+
+    clickSnippet({ shiftKey: true });
+
+    expect(onOpen).toHaveBeenCalledWith({ blockUid: "b7", inSidebar: true });
+  });
+
+  it("explains the click and shift-click behavior in a hover tooltip", () => {
+    render(container, { candidates: [candidate()] });
+
+    expect(container.querySelector(".alias-finder-snippet").title).toBe(
+      "Open block (shift-click: open in sidebar)",
+    );
+  });
+
+  it("does not open the source block when the link button is clicked", () => {
+    const onOpen = vi.fn();
+    render(container, { candidates: [candidate()], onOpen });
+
+    container
+      .querySelector(".alias-finder-link-btn")
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    expect(onOpen).not.toHaveBeenCalled();
   });
 });
