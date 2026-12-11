@@ -14,6 +14,7 @@ import {
 } from "./roam-data.js";
 import { renderResults, renderSearching } from "./results-panel.js";
 import { linkMatch } from "./link-action.js";
+import { openBlock } from "./block-navigation.js";
 
 const CONTAINER_CLASS = "alias-finder-container";
 const RESULTS_CLASS = "alias-finder-results";
@@ -99,6 +100,7 @@ function renderSession() {
   renderResults(resultsEl, {
     candidates,
     onLink,
+    onOpen: openBlock,
     seedCount: seeds.length,
     collapsed,
   });

@@ -5,7 +5,7 @@ export function renderSearching(container) {
 
 export function renderResults(
   container,
-  { candidates, onLink, seedCount, collapsed = new Set() },
+  { candidates, onLink, onOpen, seedCount, collapsed = new Set() },
 ) {
   container.replaceChildren();
   if (candidates.length === 0) {
@@ -13,7 +13,9 @@ export function renderResults(
     return;
   }
   sortedGroups(candidates).forEach(([aliasText, group]) => {
-    container.appendChild(buildSection(aliasText, group, onLink, collapsed));
+    container.appendChild(
+      buildSection(aliasText, group, { onLink, onOpen }, collapsed),
+    );
   });
 }
 
@@ -49,12 +51,12 @@ function sortedGroups(candidates) {
   );
 }
 
-function buildSection(aliasText, group, onLink, collapsed) {
+function buildSection(aliasText, group, actions, collapsed) {
   const section = document.createElement("div");
   section.className = "alias-finder-section";
   if (collapsed.has(aliasText)) section.classList.add("collapsed");
   section.appendChild(sectionHeader(aliasText, group.length, section, collapsed));
-  section.appendChild(sectionBody(group, onLink));
+  section.appendChild(sectionBody(group, actions));
   return section;
 }
 
@@ -97,29 +99,40 @@ function countBadge(count) {
   return badge;
 }
 
-function sectionBody(group, onLink) {
+function sectionBody(group, actions) {
   const body = document.createElement("div");
   body.className = "alias-finder-section-body";
-  group.forEach((candidate) => body.appendChild(buildRow(candidate, onLink)));
+  group.forEach((candidate) => body.appendChild(buildRow(candidate, actions)));
   return body;
 }
 
-function buildRow(candidate, onLink) {
+function buildRow(candidate, { onLink, onOpen }) {
   const row = document.createElement("div");
   row.className = "alias-finder-row";
-  row.appendChild(contextSnippet(candidate));
+  row.appendChild(contextSnippet(candidate, onOpen));
   row.appendChild(linkButton(candidate, onLink));
   return row;
 }
 
-function contextSnippet(candidate) {
+function contextSnippet(candidate, onOpen) {
   const snippet = document.createElement("span");
   snippet.className = "alias-finder-snippet";
-  const { string, range } = candidate;
+  appendHighlightedText(snippet, candidate);
+  openSourceBlockOnClick(snippet, candidate.blockUid, onOpen);
+  return snippet;
+}
+
+function appendHighlightedText(snippet, { string, range }) {
   snippet.appendChild(textNode(string.slice(0, range.start)));
   snippet.appendChild(highlight(string.slice(range.start, range.end)));
   snippet.appendChild(textNode(string.slice(range.end)));
-  return snippet;
+}
+
+function openSourceBlockOnClick(snippet, blockUid, onOpen) {
+  snippet.title = "Open block (shift-click: open in sidebar)";
+  snippet.addEventListener("click", (event) =>
+    onOpen({ blockUid, inSidebar: event.shiftKey }),
+  );
 }
 
 function textNode(text) {
